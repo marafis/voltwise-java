@@ -1,0 +1,44 @@
+# VoltWise — Java Edition
+
+A Java 21 / Spring Boot multi-agent energy copilot on Google Cloud, built the way a Forward Deployed Engineer would deliver it inside a real enterprise: discovery → prototype → pilot → production hardening → handover.
+
+**Status:** Design and backlog complete. Build starts with Week 1 (repo scaffold, ADK Java + Spring AI compatibility spike, synthetic-data seed).
+
+**Honest positioning:** Synthetic-data reference implementation for a fictional Dutch energy supplier ("NoordEnergie"). Not client work, not a certified energy product. All metrics are reported only as measured, with dated evaluation reports including failures.
+
+## Stack rule
+
+- **Java everywhere on the backend** — Java 21 LTS, Spring Boot, Maven multi-module.
+- **Google Cloud for platform/AI** — Vertex AI (Gemini), ADK for Java, Spring AI, Cloud Run, Cloud SQL (PostgreSQL + pgvector), BigQuery, Pub/Sub, Model Armor, Terraform. Region: europe-west4.
+- **No Python anywhere** — not in agents, data generation, evaluation, or scripts.
+- **Frontend** — Angular + TypeScript.
+
+## Demo journeys
+
+MVP:
+
+1. **"Why is my bill so high?"** — Smart-meter intervals, tariff schedule, weather and household profile gathered via MCP tools; a deterministic Java calculator computes the breakdown (the LLM never does arithmetic); RAG retrieves the exact tariff clauses; the answer is plain-language, charted and cited. Missing data → the system abstains and asks.
+2. **EV charging optimisation with human approval** — Dynamic tariff + solar forecast + departure time → Java optimiser (verified against brute force) → human approves in the UI → schedule executed via a gated MCP write tool with idempotency key.
+
+V1: anomaly diagnosis with A2A delegation to a grid-operator agent, heat-pump vs gas advice, complaint drafting with human approval and full audit trail.
+
+## Design principles
+
+1. **LLM reasons, Java calculates.** Every euro figure comes from deterministic, unit-tested Java code.
+2. **Authorisation lives in Java, not in the prompt.** Tool layer enforces customer ACL, role scopes and approval state.
+3. **Writes are gated.** State-changing tools require recorded human approval + idempotency key.
+4. **Ports and adapters.** Model, vector store and legacy systems sit behind Java interfaces.
+5. **Fail closed, abstain visibly.** Low confidence or verifier rejection → escalate instead of guessing.
+
+## Documents
+
+- [Blueprint](docs/blueprint.md) — full design: customer scenario, architecture, stack, evaluation, security, 8-week delivery plan.
+- [Backlog](backlog/backlog.md) — epics, stories and tasks with acceptance evidence.
+
+## Evaluation promise
+
+120-case golden set (bill explanation, charging optimisation, anomaly, abstention, adversarial) run by a Java harness in CI. The build fails if groundedness, numeric correctness or safety cases regress. Cost per investigation, latency and failure analysis are published per release.
+
+## Cost guardrail
+
+€50/month budget alert, Cloud Run scale-to-zero, Flash-class default model, per-request token budget enforced in Java.
