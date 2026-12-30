@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(properties = {
         "spring.ai.google.genai.project-id=voltwise-java",
         "spring.ai.google.genai.location=global",
+        "spring.ai.model.chat=google-genai",
         "spring.ai.google.genai.chat.model=gemini-3.5-flash"
 })
 @EnabledIfEnvironmentVariable(named = "VOLTWISE_LIVE_SPIKE", matches = "true")
