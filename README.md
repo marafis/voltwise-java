@@ -2,7 +2,27 @@
 
 A Java 21 / Spring Boot multi-agent energy copilot on Google Cloud, built the way a Forward Deployed Engineer would deliver it inside a real enterprise: discovery → prototype → pilot → production hardening → handover.
 
-**Status:** Design and backlog complete. Build starts with Week 1 (repo scaffold, ADK Java + Spring AI compatibility spike, synthetic-data seed).
+**Status:** Week 1 base scaffold in place (parent POM, domain/agent/api/seed modules, CI). Next: ADK Java + Spring AI compatibility spike (Story 1.2), then synthetic-data seed (Story 1.3).
+
+## Build
+
+Prerequisites: JDK 21. Maven comes from the wrapper.
+
+```bash
+./mvnw verify        # Windows: mvnw.cmd verify
+```
+
+## Module map
+
+Modules arrive with their story, not upfront — see [ADR-0002](docs/adr/0002-module-structure.md).
+
+| Module | What it is |
+|---|---|
+| `voltwise-domain` | Pure Java domain + deterministic calculators. No Spring, no ADK, no I/O. |
+| `voltwise-agent` | ADK for Java agents. Depends on domain only. |
+| `voltwise-api` | Spring Boot BFF deployable (REST + SSE, security, approvals). |
+| `voltwise-seed` | Synthetic data generator CLI. Plain Java, deterministic. |
+| Later | `voltwise-tools-mcp`, `voltwise-legacy-simulators` (Week 2), `voltwise-rag` (Week 3), `voltwise-ui`, `infra/terraform` (Week 4), `voltwise-eval` (Week 6), `voltwise-grid-agent` (Week 7) |
 
 **Honest positioning:** Synthetic-data reference implementation for a fictional Dutch energy supplier ("NoordEnergie"). Not client work, not a certified energy product. All metrics are reported only as measured, with dated evaluation reports including failures.
 

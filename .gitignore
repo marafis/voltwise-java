@@ -37,3 +37,6 @@ application-local.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Maven wrapper jar is bootstrapped by mvnw/mvnw.cmd
+.mvn/wrapper/maven-wrapper.jar
