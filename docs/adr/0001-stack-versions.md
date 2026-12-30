@@ -9,7 +9,7 @@ Status: Accepted
 - Spring Boot 4.2.1, Spring AI 2.1.1 (the matching pair; Spring AI 2.1.x targets Boot 4.2.x)
 - Google ADK for Java 2.0.1 (`com.google.adk:google-adk`, plus `-spring-ai` and `-a2a` when their stories land)
 - Maven multi-module, wrapper committed; versions pinned in the parent POM only
-- GCP europe-west4 for platform/AI (Vertex AI Gemini, Cloud Run, Cloud SQL, BigQuery, Pub/Sub, Model Armor, Terraform) — introduced story by story, not in the scaffold
+- GCP europe-west4 for platform/AI (Gemini Enterprise Agent Platform, Cloud Run, Cloud SQL, BigQuery, Pub/Sub, Model Armor, Terraform) — introduced story by story, not in the scaffold
 - No Python anywhere: agents, data generation, evaluation and scripts are Java/Terraform/YAML
 
 ## Why not the blueprint's original numbers

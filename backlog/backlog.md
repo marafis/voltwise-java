@@ -11,7 +11,7 @@ Tasks: Maven multi-module scaffold (voltwise-api, voltwise-agent, voltwise-domai
 Evidence: `mvn verify` green in CI; quickstart timed.
 
 ### Story 1.2: ADK Java + Spring AI compatibility spike
-Tasks: hello-agent with ADK for Java calling Gemini on Vertex AI; Spring AI embeddings + PgVector smoke test; version pins recorded; fallback (Vertex AI Java SDK behind same interface) documented.
+Tasks: hello-agent with ADK for Java calling Gemini Enterprise Agent Platform; Spring AI embeddings + PgVector smoke test; version pins recorded; fallback (Gemini Enterprise Agent Platform Java SDK behind same interface) documented.
 Evidence: hello-agent deployed to Cloud Run; ADR-001 (stack versions) and ADR-002 (ADK vs Spring AI split) merged.
 
 ### Story 1.3: Realistic synthetic energy data
@@ -35,7 +35,7 @@ Evidence: calculator matches golden bills exactly; LLM never computes money anyw
 ## EPIC 3: RAG & Billing Analyst (Week 3)
 
 ### Story 3.1: Tariff/regulation RAG with citations
-Tasks: Java ingestion job (Cloud Run Job) → chunking with metadata (document, version, clause, effective dates, ACL) → embeddings → Cloud SQL pgvector; hybrid retrieval (vector + full-text) → Vertex Ranking rerank; citation IDs; expired-document exclusion.
+Tasks: Java ingestion job (Cloud Run Job) → chunking with metadata (document, version, clause, effective dates, ACL) → embeddings → Cloud SQL pgvector; hybrid retrieval (vector + full-text) → Gemini Enterprise Agent Platform Ranking rerank; citation IDs; expired-document exclusion.
 Evidence: retrieval evaluation on labelled queries; below-threshold confidence abstains.
 
 ### Story 3.2: "Why is my bill high?" end-to-end
@@ -106,4 +106,4 @@ Evidence: demo reproducible from README; metrics table matches latest eval repor
 
 ## Parked (stretch, only after v1.0)
 
-Vertex AI Vector Search comparison, BigQuery ML consumption forecasting, heat-pump journey, complaint journey, GKE inference comparison.
+Gemini Enterprise Agent Platform Vector Search comparison, BigQuery ML consumption forecasting, heat-pump journey, complaint journey, GKE inference comparison.

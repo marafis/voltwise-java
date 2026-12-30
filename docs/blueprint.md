@@ -14,7 +14,7 @@
 
 **Stack rule (hard constraint):**
 - **Java everywhere on the backend.** Java 21 LTS, Spring Boot, Maven multi-module.
-- **Google Cloud everywhere for platform/AI.** Vertex AI (Gemini), ADK for Java, Cloud Run, Cloud SQL, BigQuery, Pub/Sub, Model Armor, Terraform.
+- **Google Cloud everywhere for platform/AI.** Gemini Enterprise Agent Platform, ADK for Java, Cloud Run, Cloud SQL, BigQuery, Pub/Sub, Model Armor, Terraform.
 - **No Python anywhere** — not in agents, not in data generation, not in evaluation, not in scripts. Data seeding and eval harnesses are Java; infra is Terraform/YAML; shell is used only for `gcloud`/`mvn` commands.
 - **Frontend:** Angular + TypeScript (matches existing CV skills).
 
@@ -71,7 +71,7 @@
 flowchart TB
     UI[Angular Console<br/>chat · charts · approval queue · eval/cost views]
     API[voltwise-api<br/>Spring Boot BFF · Spring Security JWT · SSE streaming]
-    ORCH[Orchestrator Agent<br/>ADK for Java · Gemini on Vertex AI]
+    ORCH[Orchestrator Agent<br/>ADK for Java · Gemini Enterprise Agent Platform]
     AGENTS[Billing · Optimisation · Diagnostics · Comms · Verifier agents]
     MCP[voltwise-tools-mcp<br/>Spring AI MCP server · authZ · idempotency · audit]
     LEGACY[Legacy simulators<br/>billing · metering · CRM · tariff<br/>slow / flaky on purpose]
@@ -96,7 +96,7 @@ flowchart TB
 1. **LLM reasons, Java calculates.** Every euro figure comes from deterministic, unit-tested Java code. The model explains numbers; it never invents them.
 2. **Authorisation lives in Java, not in the prompt.** Tool layer enforces customer/tenant ACL, role scopes and approval state. Prompt injection cannot grant access the Java layer denies.
 3. **Writes are gated.** Any state-changing tool requires a recorded human approval + idempotency key. Read tools are allowlisted per agent.
-4. **Ports and adapters.** Model, vector store and legacy systems sit behind Java interfaces, so Gemini tier, pgvector vs Vertex AI Vector Search, and simulator vs real API are configuration decisions, not rewrites.
+4. **Ports and adapters.** Model, vector store and legacy systems sit behind Java interfaces, so Gemini tier, pgvector vs Gemini Enterprise Agent Platform Vector Search, and simulator vs real API are configuration decisions, not rewrites.
 5. **Fail closed, abstain visibly.** Missing data, low retrieval confidence or verifier rejection → the system says so and escalates, instead of guessing.
 
 ---
@@ -109,7 +109,7 @@ flowchart TB
 | Language / runtime | Java 21 LTS, virtual threads |
 | Framework | Spring Boot (current stable 3.5+ line, pinned in ADR-001), Spring MVC + SSE for streaming |
 | Agent orchestration | **Google ADK for Java** (`com.google.adk:google-adk`) — LlmAgent, Sequential/Parallel agents, function tools |
-| AI abstractions | **Spring AI** — embeddings (Google GenAI / Vertex AI), PgVector store, MCP server support, structured output |
+| AI abstractions | **Spring AI** — embeddings (Google GenAI / Gemini Enterprise Agent Platform), PgVector store, MCP server support, structured output |
 | Security | Spring Security, OAuth2/JWT resource server, method security (`@PreAuthorize`) |
 | Persistence | Spring Data JPA + Flyway migrations, PostgreSQL |
 | Messaging | Spring Cloud GCP Pub/Sub |
@@ -119,15 +119,15 @@ flowchart TB
 | Build quality | Maven multi-module, Spotless, OWASP Dependency-Check, Trivy image scan in CI |
 | Frontend | Angular, TypeScript, charts for consumption/cost |
 
-**ADK Java vs Spring AI — the split (ADR-002):** ADK Java owns agent orchestration (the Google FDE signal: multi-agent patterns, sessions, A2A). Spring AI owns enterprise plumbing (embeddings, vector store, MCP server). Gemini chat is called through ADK/Vertex AI only — one chat path, no duplicate clients. Week 1 includes a compatibility spike; fallback is the Vertex AI Java SDK behind the same interface.
+**ADK Java vs Spring AI — the split (ADR-002):** ADK Java owns agent orchestration (the Google FDE signal: multi-agent patterns, sessions, A2A). Spring AI owns enterprise plumbing (embeddings, vector store, MCP server). Gemini chat is called through ADK/Gemini Enterprise Agent Platform only — one chat path, no duplicate clients. Week 1 includes a compatibility spike; fallback is the Gemini Enterprise Agent Platform Java SDK behind the same interface.
 
 ### GCP ecosystem (region: europe-west4)
 | Service | Purpose |
 |---|---|
-| Vertex AI — Gemini | Reasoning/explanation models (Flash-class default, Pro-class for orchestrator; model IDs in config, never hard-coded) |
-| Vertex AI — embeddings | Document/query embeddings via Spring AI |
-| Vertex AI — Gen AI Evaluation | Managed evaluation runs complementing the Java golden-set harness |
-| Vertex AI — Ranking API | Reranking retrieved tariff/regulation chunks |
+| Gemini Enterprise Agent Platform | Reasoning/explanation models (Flash-class default, Pro-class for orchestrator; model IDs in config, never hard-coded) |
+| Gemini Enterprise Agent Platform — embeddings | Document/query embeddings via Spring AI |
+| Gemini Enterprise Agent Platform — Gen AI Evaluation | Managed evaluation runs complementing the Java golden-set harness |
+| Gemini Enterprise Agent Platform — Ranking API | Reranking retrieved tariff/regulation chunks |
 | Model Armor | Prompt-injection / unsafe-content screening on input and output |
 | Cloud Run | All services (scale to zero; min-instances only for demo windows) |
 | Cloud SQL (PostgreSQL + pgvector) | Transactional state, documents, hybrid vector + full-text search |
@@ -190,7 +190,7 @@ Gated writes (approval + idempotency key required): `schedule_charging`, `create
 Every tool: JWT scope check, customer ACL check, input validation, audit record, Resilience4j policy, deterministic error codes the agent can reason about.
 
 ### RAG
-Corpus: tariff terms, energy regulations/subsidies, product manuals (synthetic/public-style documents, versioned in Cloud Storage). Pipeline: Java ingestion job → chunking with metadata (document, version, clause, effective dates, ACL) → embeddings → Cloud SQL pgvector. Retrieval: hybrid (vector + PostgreSQL full-text) → Vertex Ranking rerank → top-k with citation IDs. Answers must cite clause IDs; below confidence threshold → abstain. Phase-2 experiment (documented ADR): same corpus on Vertex AI Vector Search / RAG Engine, compare quality, latency, cost, operational burden.
+Corpus: tariff terms, energy regulations/subsidies, product manuals (synthetic/public-style documents, versioned in Cloud Storage). Pipeline: Java ingestion job → chunking with metadata (document, version, clause, effective dates, ACL) → embeddings → Cloud SQL pgvector. Retrieval: hybrid (vector + PostgreSQL full-text) → Gemini Enterprise Agent Platform Ranking rerank → top-k with citation IDs. Answers must cite clause IDs; below confidence threshold → abstain. Phase-2 experiment (documented ADR): same corpus on Gemini Enterprise Agent Platform Vector Search / RAG Engine, compare quality, latency, cost, operational burden.
 
 ### Data
 Synthetic households generated by `voltwise-seed`: profiles, 15-minute meter intervals, dynamic tariffs, weather, EV/heat-pump patterns, injected anomalies with ground-truth labels (this is what makes anomaly precision/recall measurable). No real personal data anywhere.
@@ -238,7 +238,7 @@ Metrics reported per release: groundedness/citation accuracy, numeric correctnes
 | 7 | Pub/Sub anomaly flow + diagnostics agent + A2A grid-operator agent; observability dashboards, SLOs, runbook | Journey 3; trace of a full investigation |
 | 8 | Hardening: load test (Gatling), cost report, threat model, demo video, README + architecture diagram, handover pack | v1.0 tag; 5-minute demo; measured metrics table |
 
-Stretch (only after v1.0): Vertex AI Vector Search comparison, BigQuery ML consumption forecasting, heat-pump journey, complaint journey, GKE inference comparison.
+Stretch (only after v1.0): Gemini Enterprise Agent Platform Vector Search comparison, BigQuery ML consumption forecasting, heat-pump journey, complaint journey, GKE inference comparison.
 
 **Definition of done for v1.0:** live demo, 120-case golden set with CI gate, eval report, cost/latency numbers, threat model, 6 ADRs, runbook, demo video, honest limits section. Nothing claimed beyond what is measured.
 
@@ -256,7 +256,7 @@ Stretch (only after v1.0): Vertex AI Vector Search comparison, BigQuery ML consu
 
 **Interview story bank this project creates:** ambiguous-problem discovery, legacy integration under failure, LLM-vs-deterministic boundary, evaluation catching a regression, security design (authorisation outside the prompt), cost/latency trade-off, saying no to scope.
 
-**Honest CV bullet (only after measured):** "Built VoltWise, a Java 21 / Spring Boot multi-agent energy copilot on GCP (ADK for Java, Vertex AI Gemini, MCP tools, RAG with citations, human-approved actions); 120-case evaluation gate in CI, groundedness X%, cost €Y per investigation, synthetic data reference implementation."
+**Honest CV bullet (only after measured):** "Built VoltWise, a Java 21 / Spring Boot multi-agent energy copilot on GCP (ADK for Java, Gemini Enterprise Agent Platform, MCP tools, RAG with citations, human-approved actions); 120-case evaluation gate in CI, groundedness X%, cost €Y per investigation, synthetic data reference implementation."
 
 ---
 
@@ -264,7 +264,7 @@ Stretch (only after v1.0): Vertex AI Vector Search comparison, BigQuery ML consu
 
 | Risk | Mitigation |
 |---|---|
-| ADK Java / Spring AI version friction | Week-1 spike; ports-and-adapters; Vertex AI Java SDK fallback |
+| ADK Java / Spring AI version friction | Week-1 spike; ports-and-adapters; Gemini Enterprise Agent Platform Java SDK fallback |
 | Scope creep (5 journeys at once) | MVP = journeys 1–2 only; WIP limit 2; stretch list is explicitly parked |
 | GCP cost surprise | €50 budget alert, scale-to-zero, Flash default, per-request token budget |
 | Demo fragility (legacy simulators flaky by design) | Faults behind a flag; demo profile with deterministic seed |

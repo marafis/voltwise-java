@@ -29,7 +29,7 @@ Modules arrive with their story, not upfront — see [ADR-0002](docs/adr/0002-mo
 ## Stack rule
 
 - **Java everywhere on the backend** — Java 21 LTS, Spring Boot, Maven multi-module.
-- **Google Cloud for platform/AI** — Vertex AI (Gemini), ADK for Java, Spring AI, Cloud Run, Cloud SQL (PostgreSQL + pgvector), BigQuery, Pub/Sub, Model Armor, Terraform. Region: europe-west4.
+- **Google Cloud for platform/AI** — Gemini Enterprise Agent Platform, ADK for Java, Spring AI, Cloud Run, Cloud SQL (PostgreSQL + pgvector), BigQuery, Pub/Sub, Model Armor, Terraform. Region: europe-west4.
 - **No Python anywhere** — not in agents, data generation, evaluation, or scripts.
 - **Frontend** — Angular + TypeScript.
 
