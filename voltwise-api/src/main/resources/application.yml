@@ -1,6 +1,13 @@
 spring:
   application:
     name: voltwise-api
+  ai:
+    google:
+      genai:
+        project-id: ${GOOGLE_CLOUD_PROJECT:voltwise-java}
+        location: ${GOOGLE_CLOUD_LOCATION:global}
+        chat:
+          model: ${VOLTWISE_MODEL:gemini-3.5-flash}
 
 management:
   endpoints:
