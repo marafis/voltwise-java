@@ -2,9 +2,8 @@ spring:
   application:
     name: voltwise-api
   ai:
-    ai:
-      model:
-        chat: ${SPRING_AI_MODEL_CHAT:none}
+    model:
+      chat: ${SPRING_AI_MODEL_CHAT:none}
     google:
       genai:
         project-id: ${GOOGLE_CLOUD_PROJECT:voltwise-java}
