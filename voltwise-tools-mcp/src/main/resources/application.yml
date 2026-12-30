@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: voltwise-tools-mcp
+  ai:
+    mcp:
+      server:
+        name: voltwise-tools-mcp
+        protocol: STREAMABLE
+
+server:
+  port: 8081
+
+resilience4j:
+  circuitbreaker:
+    circuitBreakerAspectOrder: 1
+  retry:
+    retryAspectOrder: 2
+    instances:
+      legacy:
+        max-attempts: 3
+        wait-duration: 200ms
+        retry-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
