@@ -19,6 +19,7 @@
         <module>voltwise-domain</module>
         <module>voltwise-agent</module>
         <module>voltwise-api</module>
+        <module>voltwise-legacy-simulators</module>
         <module>voltwise-seed</module>
     </modules>
 
