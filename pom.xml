@@ -126,7 +126,8 @@
                         <goals><goal>enforce</goal></goals>
                         <configuration>
                             <rules>
-                                <requireJavaVersion><version>[21,22)</version></requireJavaVersion>
+                                <!-- Bytecode target is Java 21 (maven.compiler.release); building on a newer JDK is allowed. CI pins JDK 21. -->
+                                <requireJavaVersion><version>[21,)</version></requireJavaVersion>
                                 <requireMavenVersion><version>[3.9,)</version></requireMavenVersion>
                             </rules>
                         </configuration>
