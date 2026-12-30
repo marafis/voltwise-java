@@ -1,6 +1,7 @@
 # Java / Maven
 target/
 *.class
+data/
 .mvn/wrapper/maven-wrapper.jar
 !.mvn/wrapper/maven-wrapper.properties
 

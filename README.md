@@ -2,7 +2,7 @@
 
 A Java 21 / Spring Boot multi-agent energy copilot on Google Cloud, built the way a Forward Deployed Engineer would deliver it inside a real enterprise: discovery → prototype → pilot → production hardening → handover.
 
-**Status:** Week 1 base scaffold in place (parent POM, domain/agent/api/seed modules, CI). Next: ADK Java + Spring AI compatibility spike (Story 1.2), then synthetic-data seed (Story 1.3).
+**Status:** Week 1 base scaffold and deterministic synthetic-data seed are in place (Story 1.3). Next: ADK Java + Spring AI compatibility spike (Story 1.2).
 
 ## Build
 
@@ -11,6 +11,10 @@ Prerequisites: JDK 21. Maven comes from the wrapper.
 ```bash
 ./mvnw verify        # Windows: mvnw.cmd verify
 ```
+
+## Synthetic seed data
+
+`voltwise-seed` generates 20 households, 30 days of meter readings, hourly tariffs, and labelled anomalies. Run `SeedMain` with optional arguments `[outputDir] [seed]`; defaults are `data/seed` and `42`. The output directory contains `households.csv`, `meter_readings.csv`, `tariffs.csv`, and `anomaly_labels.csv`. BigQuery table schemas are in [bigquery-schema.sql](docs/bigquery-schema.sql).
 
 ## Module map
 
